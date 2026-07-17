@@ -17,6 +17,21 @@ const EXCLUDED_DIRECTORIES = new Set([
 ]);
 const EXCLUDED_FILES = new Set(['README.md']);
 
+const CATEGORY_ORDER = [
+  'home',
+  'projects',
+  'areas',
+  'knowledge',
+  'datapilot',
+  'dashboards',
+  'maps',
+  'people',
+  'journal',
+  'inbox',
+  'archive',
+  'templates'
+];
+
 const CATEGORY_META = {
   home: {
     label: 'Home',
@@ -437,6 +452,217 @@ function connectNotes(notes) {
   return links;
 }
 
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function categoryRank(category) {
+  const index = CATEGORY_ORDER.indexOf(category);
+  return index === -1 ? CATEGORY_ORDER.length + 1 : index;
+}
+
+function seededPoint(seedText) {
+  let seed = 0;
+  for (let index = 0; index < seedText.length; index += 1) {
+    seed = (seed * 31 + seedText.charCodeAt(index)) >>> 0;
+  }
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const angle = random() * Math.PI * 2;
+  const radius = Math.sqrt(random());
+
+  return {
+    x: Math.cos(angle) * radius,
+    y: Math.sin(angle) * radius
+  };
+}
+
+function clusterTarget(note, index) {
+  const categoryTargets = {
+    home: { x: -170, y: -40 },
+    projects: { x: -470, y: 160 },
+    areas: { x: -280, y: 250 },
+    knowledge: { x: 80, y: 110 },
+    dashboards: { x: -360, y: -70 },
+    maps: { x: -10, y: 70 },
+    people: { x: -10, y: -270 },
+    journal: { x: -190, y: -280 },
+    inbox: { x: -560, y: -30 },
+    archive: { x: -610, y: 210 },
+    templates: { x: -80, y: 300 },
+    datapilot: { x: 440, y: 70 }
+  };
+  const fallbackAngle = -Math.PI / 2 + (categoryRank(note.category) / CATEGORY_ORDER.length) * Math.PI * 2;
+  const fallback = {
+    x: Math.cos(fallbackAngle) * 360,
+    y: Math.sin(fallbackAngle) * 250
+  };
+  const base = categoryTargets[note.category] || fallback;
+  const orbit = seededPoint(`${note.id}:${index}`);
+
+  return {
+    x: base.x + orbit.x * 42,
+    y: base.y + orbit.y * 42
+  };
+}
+
+function isGraphHub(note, degree = 0) {
+  return (
+    degree >= 9 ||
+    note.type === 'home' ||
+    note.type === 'dashboard' ||
+    note.type === 'canvas' ||
+    /\/(Projects|Areas|Resources|Journal|People|Command Center|Knowledge Dashboard|System Matrix)\.md$/i.test(note.path)
+  );
+}
+
+function buildGraphLayout(notes, links) {
+  const degrees = new Map(notes.map((note) => [note.id, 0]));
+  for (const link of links) {
+    degrees.set(link.source, (degrees.get(link.source) || 0) + 1);
+    degrees.set(link.target, (degrees.get(link.target) || 0) + 1);
+  }
+
+  const layoutNodes = notes.map((note, index) => {
+    const target = clusterTarget(note, index);
+    const degree = degrees.get(note.id) || 0;
+    const hub = isGraphHub(note, degree);
+    const jitter = seededPoint(note.id);
+
+    return {
+      id: note.id,
+      category: note.category,
+      degree,
+      hub,
+      radius: Math.min(15, 4.8 + Math.sqrt(degree) * 1.35 + (hub ? 3.5 : 0)),
+      x: target.x + jitter.x * 84,
+      y: target.y + jitter.y * 84,
+      vx: 0,
+      vy: 0,
+      targetX: target.x,
+      targetY: target.y
+    };
+  });
+  const nodeMap = new Map(layoutNodes.map((node) => [node.id, node]));
+  const layoutLinks = links
+    .map((link) => ({
+      source: link.source,
+      target: link.target,
+      sourceNode: nodeMap.get(link.source),
+      targetNode: nodeMap.get(link.target)
+    }))
+    .filter((link) => link.sourceNode && link.targetNode && link.source !== link.target);
+
+  runGraphSimulation(layoutNodes, layoutLinks, 620);
+
+  const bounds = layoutNodes.reduce(
+    (result, node) => ({
+      minX: Math.min(result.minX, node.x - node.radius),
+      minY: Math.min(result.minY, node.y - node.radius),
+      maxX: Math.max(result.maxX, node.x + node.radius),
+      maxY: Math.max(result.maxY, node.y + node.radius)
+    }),
+    {
+      minX: Infinity,
+      minY: Infinity,
+      maxX: -Infinity,
+      maxY: -Infinity
+    }
+  );
+
+  return {
+    nodes: layoutNodes.map(({ id, degree, hub, radius, x, y }) => ({
+      id,
+      degree,
+      hub,
+      radius: Number(radius.toFixed(3)),
+      x: Number(x.toFixed(3)),
+      y: Number(y.toFixed(3))
+    })),
+    bounds: Object.fromEntries(
+      Object.entries(bounds).map(([key, value]) => [key, Number(value.toFixed(3))])
+    )
+  };
+}
+
+function runGraphSimulation(nodes, links, iterations) {
+  for (let tick = 0; tick < iterations; tick += 1) {
+    const alpha = 1 - tick / iterations;
+    const charge = 1250 * alpha + 260;
+    const springStrength = 0.0065 + alpha * 0.006;
+    const targetStrength = 0.010 + alpha * 0.006;
+    const centerStrength = 0.0035;
+
+    for (let i = 0; i < nodes.length; i += 1) {
+      const a = nodes[i];
+
+      for (let j = i + 1; j < nodes.length; j += 1) {
+        const b = nodes[j];
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        let distanceSq = dx * dx + dy * dy;
+
+        if (distanceSq < 0.01) {
+          dx = 0.01;
+          dy = 0.02;
+          distanceSq = dx * dx + dy * dy;
+        }
+
+        const distance = Math.sqrt(distanceSq);
+        const minDistance = a.radius + b.radius + 26;
+        const force = (charge / distanceSq) * (a.category === b.category ? 1.2 : 0.85);
+        const fx = (dx / distance) * force;
+        const fy = (dy / distance) * force;
+
+        a.vx -= fx;
+        a.vy -= fy;
+        b.vx += fx;
+        b.vy += fy;
+
+        if (distance < minDistance) {
+          const collision = ((minDistance - distance) / minDistance) * 0.07;
+          a.vx -= dx * collision;
+          a.vy -= dy * collision;
+          b.vx += dx * collision;
+          b.vy += dy * collision;
+        }
+      }
+    }
+
+    for (const link of links) {
+      const source = link.sourceNode;
+      const target = link.targetNode;
+      const dx = target.x - source.x;
+      const dy = target.y - source.y;
+      const distance = Math.max(1, Math.hypot(dx, dy));
+      const ideal = source.category === target.category ? 102 : 178;
+      const force = (distance - ideal) * springStrength;
+      const fx = (dx / distance) * force;
+      const fy = (dy / distance) * force;
+      const sourceWeight = target.hub ? 0.58 : 0.5;
+      const targetWeight = source.hub ? 0.58 : 0.5;
+
+      source.vx += fx * sourceWeight;
+      source.vy += fy * sourceWeight;
+      target.vx -= fx * targetWeight;
+      target.vy -= fy * targetWeight;
+    }
+
+    for (const node of nodes) {
+      node.vx += (node.targetX - node.x) * targetStrength;
+      node.vy += (node.targetY - node.y) * targetStrength;
+      node.vx += -node.x * centerStrength;
+      node.vy += -node.y * centerStrength;
+      node.vx *= 0.76;
+      node.vy *= 0.76;
+      node.x += node.vx;
+      node.y += node.vy;
+    }
+  }
+}
+
 function summarize(notes, links) {
   const categories = {};
   const tags = {};
@@ -466,12 +692,14 @@ async function build() {
     return a.title.localeCompare(b.title);
   });
   const links = connectNotes(notes);
+  const graphLayout = buildGraphLayout(notes, links);
   const siteData = {
     generatedAt: new Date().toISOString(),
     title: 'DataPilot Second Brain',
     description: 'A premium deployable knowledge graph generated from an Obsidian vault.',
     categoryMeta: CATEGORY_META,
     summary: summarize(notes, links),
+    graphLayout,
     notes,
     links
   };

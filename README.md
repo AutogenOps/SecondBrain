@@ -29,8 +29,8 @@ http://localhost:4173
 ## How it works
 
 - Your Markdown and Canvas files stay as the source of truth.
-- `scripts/build-site.mjs` scans the vault, resolves Obsidian `[[wiki links]]`, and writes a deployable static site to `dist/`.
-- `web/` contains the premium static frontend: Obsidian-style vault graph, search, navigation, note cards, and reader view.
+- `scripts/build-site.mjs` scans the vault, resolves Obsidian `[[wiki links]]`, precomputes the graph layout, and writes a deployable static site to `dist/`.
+- `web/` contains the premium static frontend: fast Obsidian-style vault graph, search, navigation, note cards, and reader view.
 - `.vercelignore` keeps local Obsidian/app metadata out of the deployment.
 
 ## After editing notes

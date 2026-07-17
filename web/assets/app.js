@@ -561,6 +561,8 @@ class KnowledgeGraph {
   constructor(canvas, options = {}) {
     this.canvas = canvas;
     this.context = canvas.getContext('2d');
+    this.backgroundCanvas = document.createElement('canvas');
+    this.backgroundContext = this.backgroundCanvas.getContext('2d');
     this.onSelect = options.onSelect || (() => {});
     this.data = null;
     this.hoveredId = null;
@@ -570,10 +572,11 @@ class KnowledgeGraph {
     this.nodes = [];
     this.nodeMap = new Map();
     this.links = [];
-    this.stars = this.createStars(260);
+    this.stars = this.createStars(160);
     this.transform = { x: 0, y: 0, zoom: 1 };
     this.drag = null;
     this.needsFit = true;
+    this.framePending = false;
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas.parentElement);
     this.bind();
@@ -608,14 +611,16 @@ class KnowledgeGraph {
         this.drag.lastX = point.x;
         this.drag.lastY = point.y;
         this.canvas.style.cursor = 'grabbing';
-        this.draw();
+        this.scheduleDraw();
         return;
       }
 
       const hit = this.hitTest(point.x, point.y);
-      this.hoveredId = hit?.id || null;
+      const nextHoveredId = hit?.id || null;
+      if (nextHoveredId === this.hoveredId) return;
+      this.hoveredId = nextHoveredId;
       this.canvas.style.cursor = hit ? 'grab' : 'default';
-      this.draw();
+      this.scheduleDraw();
     });
 
     this.canvas.addEventListener('pointerup', (event) => {
@@ -633,7 +638,7 @@ class KnowledgeGraph {
       if (!this.drag) {
         this.hoveredId = null;
         this.canvas.style.cursor = 'default';
-        this.draw();
+        this.scheduleDraw();
       }
     });
 
@@ -648,7 +653,7 @@ class KnowledgeGraph {
         this.transform.zoom = nextZoom;
         this.transform.x = point.x - world.x * nextZoom;
         this.transform.y = point.y - world.y * nextZoom;
-        this.draw();
+        this.scheduleDraw();
       },
       { passive: false }
     );
@@ -662,18 +667,18 @@ class KnowledgeGraph {
 
   setSelected(noteId) {
     this.selectedId = noteId;
-    this.draw();
+    this.scheduleDraw();
   }
 
   setFilter(query, category) {
     this.query = query;
     this.category = category;
-    this.draw();
+    this.scheduleDraw();
   }
 
   resetView() {
     this.fitToView();
-    this.draw();
+    this.scheduleDraw();
   }
 
   resize() {
@@ -686,8 +691,9 @@ class KnowledgeGraph {
     this.canvas.style.width = `${this.width}px`;
     this.canvas.style.height = `${this.height}px`;
     this.context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.renderBackground();
     if (this.needsFit) this.fitToView();
-    this.draw();
+    this.scheduleDraw();
   }
 
   createStars(count) {
@@ -705,8 +711,71 @@ class KnowledgeGraph {
     }));
   }
 
+  renderBackground() {
+    const ctx = this.backgroundContext;
+    if (!ctx) return;
+
+    this.backgroundCanvas.width = Math.floor(this.width);
+    this.backgroundCanvas.height = Math.floor(this.height);
+    ctx.clearRect(0, 0, this.width, this.height);
+
+    const gradient = ctx.createRadialGradient(
+      this.width * 0.48,
+      this.height * 0.44,
+      0,
+      this.width * 0.48,
+      this.height * 0.44,
+      Math.max(this.width, this.height) * 0.72
+    );
+    gradient.addColorStop(0, 'rgba(21, 27, 45, 0.58)');
+    gradient.addColorStop(0.52, 'rgba(9, 13, 24, 0.36)');
+    gradient.addColorStop(1, 'rgba(3, 7, 13, 0.08)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    for (const star of this.stars) {
+      ctx.globalAlpha = star.alpha;
+      ctx.fillStyle = '#8fb2ff';
+      ctx.beginPath();
+      ctx.arc(star.x * this.width, star.y * this.height, star.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
   prepareGraph() {
     if (!this.data) return;
+
+    const precomputedNodes = new Map((this.data.graphLayout?.nodes || []).map((node) => [node.id, node]));
+
+    if (precomputedNodes.size) {
+      this.nodes = this.data.notes.map((note) => {
+        const layout = precomputedNodes.get(note.id);
+        const degree = layout?.degree || 0;
+        return {
+          ...note,
+          degree,
+          hub: Boolean(layout?.hub),
+          radius: layout?.radius || Math.min(15, 4.8 + Math.sqrt(degree) * 1.35),
+          x: layout?.x || 0,
+          y: layout?.y || 0,
+          vx: 0,
+          vy: 0
+        };
+      });
+
+      this.nodeMap = new Map(this.nodes.map((node) => [node.id, node]));
+      this.links = this.data.links
+        .map((link) => ({
+          ...link,
+          sourceNode: this.nodeMap.get(link.source),
+          targetNode: this.nodeMap.get(link.target)
+        }))
+        .filter((link) => link.sourceNode && link.targetNode && link.source !== link.target);
+
+      this.needsFit = true;
+      return;
+    }
 
     const degrees = new Map();
     for (const note of this.data.notes) degrees.set(note.id, 0);
@@ -744,7 +813,7 @@ class KnowledgeGraph {
       }))
       .filter((link) => link.sourceNode && link.targetNode && link.source !== link.target);
 
-    this.runSimulation(620);
+    this.runSimulation(240);
     this.needsFit = true;
   }
 
@@ -937,6 +1006,15 @@ class KnowledgeGraph {
     );
   }
 
+  scheduleDraw() {
+    if (this.framePending) return;
+    this.framePending = true;
+    window.requestAnimationFrame(() => {
+      this.framePending = false;
+      this.draw();
+    });
+  }
+
   draw() {
     if (!this.data || !this.context) return;
 
@@ -950,29 +1028,7 @@ class KnowledgeGraph {
   }
 
   drawBackground(ctx) {
-    ctx.save();
-    const gradient = ctx.createRadialGradient(
-      this.width * 0.48,
-      this.height * 0.44,
-      0,
-      this.width * 0.48,
-      this.height * 0.44,
-      Math.max(this.width, this.height) * 0.72
-    );
-    gradient.addColorStop(0, 'rgba(21, 27, 45, 0.58)');
-    gradient.addColorStop(0.52, 'rgba(9, 13, 24, 0.36)');
-    gradient.addColorStop(1, 'rgba(3, 7, 13, 0.08)');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, this.width, this.height);
-
-    for (const star of this.stars) {
-      ctx.globalAlpha = star.alpha;
-      ctx.fillStyle = '#8fb2ff';
-      ctx.beginPath();
-      ctx.arc(star.x * this.width, star.y * this.height, star.size, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
+    ctx.drawImage(this.backgroundCanvas, 0, 0, this.width, this.height);
   }
 
   drawLinks(ctx, activeIds) {
