@@ -1,0 +1,107 @@
+{
+  "collapse-filter": true,
+  "search": "",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": true,
+  "showOrphans": false,
+  "collapse-color-groups": true,
+  "colorGroups": [
+    {
+      "query": "path:\"Home.md\"",
+      "color": {
+        "a": 1,
+        "rgb": 16317180
+      }
+    },
+    {
+      "query": "path:\"00 Inbox\"",
+      "color": {
+        "a": 1,
+        "rgb": 16096890
+      }
+    },
+    {
+      "query": "path:\"01 Projects\"",
+      "color": {
+        "a": 1,
+        "rgb": 9147903
+      }
+    },
+    {
+      "query": "path:\"02 Areas\"",
+      "color": {
+        "a": 1,
+        "rgb": 7268338
+      }
+    },
+    {
+      "query": "path:\"03 Resources\"",
+      "color": {
+        "a": 1,
+        "rgb": 12423679
+      }
+    },
+    {
+      "query": "path:\"04 Archive\"",
+      "color": {
+        "a": 1,
+        "rgb": 9741240
+      }
+    },
+    {
+      "query": "path:\"05 Journal\"",
+      "color": {
+        "a": 1,
+        "rgb": 15320170
+      }
+    },
+    {
+      "query": "path:\"06 People\"",
+      "color": {
+        "a": 1,
+        "rgb": 15695771
+      }
+    },
+    {
+      "query": "path:\"07 Templates\"",
+      "color": {
+        "a": 1,
+        "rgb": 9741240
+      }
+    },
+    {
+      "query": "path:\"08 Dashboards\"",
+      "color": {
+        "a": 1,
+        "rgb": 6676925
+      }
+    },
+    {
+      "query": "path:\"09 Maps\"",
+      "color": {
+        "a": 1,
+        "rgb": 16317180
+      }
+    },
+    {
+      "query": "path:\"Agents\" OR path:\"Architecture\" OR path:\"Data Contracts\" OR path:\"Glossary\" OR path:\"Incidents\" OR path:\"Pipelines\" OR path:\"Prompts\" OR path:\"Runbooks\" OR path:\"DataPilot.md\"",
+      "color": {
+        "a": 1,
+        "rgb": 6676925
+      }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": false,
+  "textFadeMultiplier": -0.4,
+  "nodeSizeMultiplier": 1.42,
+  "lineSizeMultiplier": 1.28,
+  "collapse-forces": false,
+  "centerStrength": 0.31,
+  "repelStrength": 17.4,
+  "linkStrength": 0.64,
+  "linkDistance": 310,
+  "scale": 0.37090324056366647,
+  "close": true
+}

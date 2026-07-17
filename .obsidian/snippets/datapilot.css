@@ -1,0 +1,396 @@
+/* DataPilot — premium knowledge workspace */
+
+body {
+  --font-interface-theme: "Inter", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-text-theme: "Inter", "Segoe UI Variable", "Segoe UI", sans-serif;
+  --font-monospace-theme: "JetBrains Mono", "Cascadia Code", monospace;
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 18px;
+  --input-radius: 10px;
+  --tab-radius-active: 10px 10px 0 0;
+}
+
+.theme-dark {
+  --background-primary: #0a0e16;
+  --background-primary-alt: #0d121c;
+  --background-secondary: #0f1521;
+  --background-secondary-alt: #131b29;
+  --background-modifier-border: rgba(148, 163, 184, 0.12);
+  --background-modifier-border-hover: rgba(148, 163, 184, 0.22);
+  --background-modifier-hover: rgba(129, 140, 248, 0.08);
+  --background-modifier-active-hover: rgba(129, 140, 248, 0.13);
+  --interactive-accent: #818cf8;
+  --interactive-accent-hover: #9aa4ff;
+  --text-accent: #a5b4fc;
+  --text-accent-hover: #c7d2fe;
+  --text-normal: #e5e9f2;
+  --text-muted: #929db1;
+  --text-faint: #5f6b7f;
+  --tag-background: rgba(129, 140, 248, 0.12);
+  --tag-color: #bdc5ff;
+  --selection: rgba(129, 140, 248, 0.22);
+}
+
+.theme-light {
+  --background-primary: #f7f8fc;
+  --background-primary-alt: #f1f3f9;
+  --background-secondary: #eef1f7;
+  --background-secondary-alt: #e7ebf4;
+  --background-modifier-border: rgba(49, 46, 129, 0.10);
+  --background-modifier-border-hover: rgba(49, 46, 129, 0.18);
+  --background-modifier-hover: rgba(79, 70, 229, 0.06);
+  --interactive-accent: #5b5ce2;
+  --interactive-accent-hover: #4949c8;
+  --text-accent: #5354d8;
+  --text-accent-hover: #3f3fb5;
+  --text-normal: #20263a;
+  --text-muted: #69738a;
+  --text-faint: #9aa2b3;
+  --tag-background: rgba(79, 70, 229, 0.09);
+  --tag-color: #4f46e5;
+  --selection: rgba(99, 102, 241, 0.16);
+}
+
+/* App chrome */
+.workspace-ribbon,
+.workspace-sidedock-vault-profile,
+.workspace-tab-header-container,
+.status-bar {
+  border-color: var(--background-modifier-border);
+}
+
+.workspace-ribbon {
+  background: color-mix(in srgb, var(--background-secondary) 94%, #111a34);
+}
+
+.workspace-tab-header-container {
+  background: color-mix(in srgb, var(--background-secondary) 96%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+.workspace-tab-header.is-active {
+  background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-primary));
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--interactive-accent) 75%, transparent);
+}
+
+.nav-file-title,
+.nav-folder-title {
+  border-radius: 8px;
+  margin: 1px 6px;
+  padding-block: 5px;
+}
+
+.nav-file-title.is-active {
+  color: var(--text-accent);
+  background: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+  box-shadow: inset 2px 0 0 var(--interactive-accent);
+}
+
+.status-bar {
+  color: var(--text-faint);
+  background: color-mix(in srgb, var(--background-secondary) 92%, transparent);
+  backdrop-filter: blur(18px);
+}
+
+/* Dashboard canvas */
+.datapilot-dashboard {
+  --dp-indigo: #818cf8;
+  --dp-violet: #a78bfa;
+  --dp-cyan: #67e8f9;
+  --dp-emerald: #5eead4;
+  --dp-gold: #f6cf77;
+  --dp-surface: color-mix(in srgb, var(--background-secondary) 76%, transparent);
+  --dp-border: color-mix(in srgb, var(--text-muted) 14%, transparent);
+}
+
+.datapilot-dashboard .markdown-preview-sizer,
+.datapilot-dashboard .cm-sizer {
+  max-width: 1040px;
+  margin-inline: auto;
+  padding: clamp(2.25rem, 5vw, 4.5rem) clamp(1.2rem, 4vw, 3.5rem) 6rem;
+}
+
+.datapilot-dashboard .inline-title {
+  display: none;
+}
+
+.datapilot-dashboard h1 {
+  margin: 0 0 0.45rem;
+  color: var(--text-normal);
+  font-size: clamp(2.8rem, 7vw, 5.2rem);
+  font-weight: 720;
+  letter-spacing: -0.065em;
+  line-height: 0.98;
+  text-wrap: balance;
+  background: linear-gradient(115deg, var(--text-normal) 5%, #c7d2fe 48%, #8ce9ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.datapilot-dashboard h2 {
+  margin: 3.2rem 0 1.1rem;
+  padding: 0;
+  border: 0;
+  color: var(--text-normal);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.datapilot-dashboard h2::after {
+  content: "";
+  display: inline-block;
+  width: 2.5rem;
+  height: 1px;
+  margin: 0 0 0.28rem 0.8rem;
+  background: linear-gradient(90deg, var(--interactive-accent), transparent);
+}
+
+.datapilot-dashboard a {
+  color: var(--text-accent);
+  text-decoration-line: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 150ms ease;
+}
+
+.datapilot-dashboard a:hover {
+  color: var(--text-accent-hover);
+  text-decoration-line: underline;
+}
+
+/* Intro panel */
+.datapilot-dashboard .callout[data-callout="abstract"] {
+  position: relative;
+  overflow: hidden;
+  margin: 1.5rem 0 2.6rem;
+  padding: 1.15rem 1.35rem;
+  border: 1px solid color-mix(in srgb, var(--dp-indigo) 28%, transparent);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 92% 0%, rgba(103, 232, 249, 0.10), transparent 35%),
+    linear-gradient(120deg, rgba(129, 140, 248, 0.12), rgba(167, 139, 250, 0.05)),
+    var(--dp-surface);
+  box-shadow: 0 18px 60px rgba(2, 6, 23, 0.18);
+}
+
+.datapilot-dashboard .callout[data-callout="abstract"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: linear-gradient(180deg, var(--dp-cyan), var(--dp-indigo), transparent);
+}
+
+.datapilot-dashboard .callout[data-callout="abstract"] .callout-icon {
+  display: none;
+}
+
+.datapilot-dashboard .callout[data-callout="abstract"] .callout-title {
+  color: #aeb8ff;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.datapilot-dashboard .callout[data-callout="abstract"] .callout-content {
+  color: var(--text-muted);
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+
+/* Navigation cards */
+.datapilot-dashboard .callout[data-callout="datapilot-card"] {
+  --dp-card-accent: var(--dp-indigo);
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  vertical-align: top;
+  width: calc(50% - 0.75rem);
+  min-height: 12rem;
+  margin: 0.35rem;
+  padding: 1.05rem 1.15rem 1.15rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--dp-card-accent) 25%, var(--dp-border));
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--dp-card-accent) 12%, transparent), transparent 45%),
+    linear-gradient(145deg, color-mix(in srgb, var(--background-secondary) 90%, transparent), color-mix(in srgb, var(--background-primary) 96%, transparent));
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.035) inset,
+    0 14px 40px rgba(2, 6, 23, 0.16);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-card"]:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--dp-card-accent) 48%, transparent);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 22px 55px rgba(2, 6, 23, 0.25);
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-card"][data-callout-metadata="violet"] {
+  --dp-card-accent: var(--dp-violet);
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-card"][data-callout-metadata="cyan"] {
+  --dp-card-accent: var(--dp-cyan);
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-card"][data-callout-metadata="emerald"] {
+  --dp-card-accent: var(--dp-emerald);
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-card"][data-callout-metadata="gold"] {
+  --dp-card-accent: var(--dp-gold);
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-card"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1.15rem;
+  width: 3rem;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--dp-card-accent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--dp-card-accent) 55%, transparent);
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-card"] .callout-icon {
+  display: none;
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-card"] .callout-title {
+  color: color-mix(in srgb, var(--dp-card-accent) 82%, var(--text-normal));
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-card"] .callout-content {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-card"] .callout-content strong {
+  display: block;
+  margin: 0.55rem 0 0.35rem;
+  color: var(--text-normal);
+  font-size: 1.08rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-card"] .callout-content p:last-child {
+  margin-top: 1rem;
+  color: var(--text-accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* Focus queue */
+.datapilot-dashboard .callout[data-callout="datapilot-focus"] {
+  margin: 0;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--dp-border);
+  border-radius: 18px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--background-secondary) 88%, transparent), color-mix(in srgb, var(--dp-indigo) 5%, var(--background-primary)));
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-focus"] .callout-icon {
+  color: var(--dp-indigo);
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-focus"] .callout-title {
+  color: var(--text-normal);
+  font-weight: 650;
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-focus"] .task-list-item {
+  margin-block: 0.65rem;
+  color: var(--text-muted);
+}
+
+.datapilot-dashboard input[type="checkbox"] {
+  border-color: color-mix(in srgb, var(--dp-indigo) 45%, var(--text-faint));
+  border-radius: 6px;
+}
+
+/* Prompt and guardrail panels */
+.datapilot-dashboard .callout[data-callout="datapilot-prompt"] {
+  margin: 0;
+  padding: 1.15rem 1.35rem;
+  border: 1px solid color-mix(in srgb, var(--dp-cyan) 22%, var(--dp-border));
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(103, 232, 249, 0.08), transparent 34%),
+    color-mix(in srgb, var(--background-secondary) 82%, transparent);
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-prompt"] .callout-icon {
+  color: var(--dp-cyan);
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-prompt"] .callout-title {
+  color: var(--text-normal);
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-prompt"] li {
+  margin-block: 0.7rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-guardrail"] {
+  margin-top: 2.8rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--dp-gold) 18%, var(--dp-border));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--dp-gold) 4%, var(--background-secondary));
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-guardrail"] .callout-icon {
+  color: var(--dp-gold);
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-guardrail"] .callout-title {
+  color: color-mix(in srgb, var(--dp-gold) 70%, var(--text-normal));
+  font-size: 0.78rem;
+}
+
+.datapilot-dashboard .callout[data-callout="datapilot-guardrail"] .callout-content {
+  color: var(--text-faint);
+  font-size: 0.84rem;
+}
+
+@media (max-width: 760px) {
+  .datapilot-dashboard .markdown-preview-sizer,
+  .datapilot-dashboard .cm-sizer {
+    padding-inline: 1rem;
+  }
+
+  .datapilot-dashboard h1 {
+    font-size: clamp(2.65rem, 16vw, 4rem);
+  }
+
+  .datapilot-dashboard .callout[data-callout="datapilot-card"] {
+    display: block;
+    width: 100%;
+    min-height: auto;
+    margin: 0.75rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .datapilot-dashboard .callout[data-callout="datapilot-card"] {
+    transition: none;
+  }
+}

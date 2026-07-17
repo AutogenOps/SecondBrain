@@ -1,0 +1,18 @@
+{
+	"nodes":[
+		{"id":"sources","type":"text","text":"# Data sources\nSQL Server · APIs · Files · SaaS","x":-760,"y":-80,"width":260,"height":140,"color":"4"},
+		{"id":"vault","type":"text","text":"# Obsidian vault\nContracts · Runbooks · Decisions · Prompts","x":-380,"y":-320,"width":300,"height":160,"color":"6"},
+		{"id":"control","type":"text","text":"# DataPilot control plane\nPlanning · Agent routing · Policies · RAG","x":-380,"y":150,"width":320,"height":180,"color":"1"},
+		{"id":"compute","type":"text","text":"# Data platform\nDatabricks · Snowflake · BigQuery","x":200,"y":240,"width":260,"height":140,"color":"3"},
+		{"id":"operations","type":"text","text":"# Operations\nAlerts · Approvals · Recovery · Audit","x":720,"y":-100,"width":280,"height":180,"color":"2"},
+		{"id":"orchestrator","type":"text","text":"# Orchestration\nADF  · Jobs","x":160,"y":-380,"width":260,"height":140,"color":"5"}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"sources","fromSide":"right","toNode":"control","toSide":"left","label":"intent + metadata"},
+		{"id":"e2","fromNode":"vault","fromSide":"bottom","toNode":"control","toSide":"top","label":"retrieved context"},
+		{"id":"e3","fromNode":"control","fromSide":"right","toNode":"orchestrator","toSide":"left","label":"approved plan"},
+		{"id":"e4","fromNode":"control","fromSide":"right","toNode":"compute","toSide":"left","label":"provider tools"},
+		{"id":"e5","fromNode":"orchestrator","fromSide":"right","toNode":"operations","toSide":"left","label":"run events"},
+		{"id":"e6","fromNode":"compute","fromSide":"right","toNode":"operations","toSide":"left","label":"quality + status"}
+	]
+}

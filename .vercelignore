@@ -1,0 +1,9 @@
+.agents/
+.git/
+.obsidian/
+.vercel/
+node_modules/
+dist/
+*.mp4
+*.mov
+*.avi

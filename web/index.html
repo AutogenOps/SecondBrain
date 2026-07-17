@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="DataPilot Second Brain — a premium deployable knowledge graph generated from an Obsidian vault."
+    />
+    <meta name="theme-color" content="#090d18" />
+    <meta property="og:title" content="DataPilot Second Brain" />
+    <meta
+      property="og:description"
+      content="A premium, colorful, deployable second-brain graph for projects, knowledge, people, dashboards, and DataPilot operations."
+    />
+    <meta property="og:type" content="website" />
+    <title>DataPilot Second Brain</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Second brain navigation">
+        <a class="brand" href="#top" aria-label="DataPilot Second Brain home">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span>
+          </span>
+          <span>
+            <strong>DataPilot</strong>
+            <em>Second Brain</em>
+          </span>
+        </a>
+
+        <div class="deployment-badge">
+          <span class="pulse"></span>
+          Vercel ready · static build
+        </div>
+
+        <label class="search-box">
+          <span>Search the graph</span>
+          <input id="searchInput" type="search" placeholder="Projects, people, runbooks…" autocomplete="off" />
+        </label>
+
+        <nav id="categoryNav" class="category-nav" aria-label="Knowledge domains"></nav>
+
+        <div class="sidebar-card">
+          <p class="eyebrow">System pulse</p>
+          <div class="mini-stats" id="sidebarStats">
+            <span>Loading notes…</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main" id="top">
+        <section class="hero">
+          <div>
+            <p class="eyebrow">Private operating system</p>
+            <h1>A premium second brain, ready to deploy.</h1>
+            <p class="hero-copy">
+              Your Obsidian notes become a colorful web knowledge graph with dashboards, search, and
+              a polished reading experience.
+            </p>
+            <div class="hero-actions">
+              <a class="button primary" href="#graph">Explore graph</a>
+              <a class="button ghost" href="#reader">Open notes</a>
+            </div>
+          </div>
+
+          <div class="hero-panel" aria-label="Build summary">
+            <div class="hero-metric">
+              <span id="noteCount">—</span>
+              <p>Notes</p>
+            </div>
+            <div class="hero-metric">
+              <span id="linkCount">—</span>
+              <p>Links</p>
+            </div>
+            <div class="hero-metric">
+              <span id="domainCount">—</span>
+              <p>Domains</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="surface graph-surface" id="graph" aria-label="Interactive knowledge graph">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Obsidian-style graph view</p>
+              <h2>Vault graph for client demo</h2>
+            </div>
+            <div class="graph-toolbar" aria-label="Graph controls">
+              <div id="graphLegend" class="graph-legend"></div>
+              <button id="resetGraphButton" class="graph-control-button" type="button">Reset view</button>
+            </div>
+          </div>
+
+          <div class="graph-frame">
+            <canvas id="graphCanvas" aria-label="Knowledge graph canvas"></canvas>
+            <div class="graph-hint">Wheel to zoom · drag to pan · click a node to open it</div>
+            <article id="notePreview" class="note-preview">
+              <p class="eyebrow">Selected note</p>
+              <h3>Choose a node</h3>
+              <p>Click any point in the graph to open the note and inspect its links.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="content-grid">
+          <section class="surface note-list-panel" aria-label="Knowledge cards">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Knowledge cards</p>
+                <h2>Browse the vault</h2>
+              </div>
+              <span id="filteredCount" class="count-pill">—</span>
+            </div>
+            <div id="notesList" class="notes-list"></div>
+          </section>
+
+          <article class="surface reader" id="reader" aria-live="polite">
+            <p class="eyebrow">Reader</p>
+            <h2>Loading second brain…</h2>
+            <p>The deployable site is loading your generated vault index.</p>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <template id="emptyStateTemplate">
+      <div class="empty-state">
+        <span>∅</span>
+        <h3>No notes match this filter</h3>
+        <p>Try another search term or switch back to all domains.</p>
+      </div>
+    </template>
+
+    <script type="module" src="/assets/app.js"></script>
+  </body>
+</html>

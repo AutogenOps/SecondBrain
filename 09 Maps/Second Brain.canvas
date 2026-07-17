@@ -1,0 +1,37 @@
+{
+	"nodes":[
+		{"id":"home","type":"file","file":"Home.md","x":-170,"y":-110,"width":340,"height":220,"color":"6"},
+		{"id":"inbox","type":"file","file":"00 Inbox/Inbox.md","x":-900,"y":-110,"width":280,"height":170,"color":"1"},
+		{"id":"projects","type":"file","file":"01 Projects/Projects.md","x":-650,"y":-610,"width":300,"height":180,"color":"4"},
+		{"id":"resources","type":"file","file":"03 Resources/Resources.md","x":430,"y":-570,"width":300,"height":180,"color":"6"},
+		{"id":"datapilot","type":"file","file":"DataPilot.md","x":700,"y":-80,"width":320,"height":190,"color":"3"},
+		{"id":"people","type":"file","file":"06 People/People.md","x":450,"y":430,"width":300,"height":180,"color":"2"},
+		{"id":"journal","type":"file","file":"05 Journal/Journal.md","x":-120,"y":560,"width":300,"height":180,"color":"5"},
+		{"id":"archive","type":"file","file":"04 Archive/Archive.md","x":-680,"y":420,"width":300,"height":180,"color":"1"},
+		{"id":"project","type":"file","file":"01 Projects/Build the Second Brain.md","x":-1030,"y":-610,"width":300,"height":180,"color":"4"},
+		{"id":"architecture","type":"file","file":"Architecture/System Overview.md","x":1080,"y":-380,"width":300,"height":170,"color":"3"},
+		{"id":"pipeline","type":"file","file":"Pipelines/Customer 360 Ingestion.md","x":1120,"y":-80,"width":300,"height":170,"color":"3"},
+		{"id":"runbook","type":"file","file":"Runbooks/Failed Pipeline Recovery.md","x":1080,"y":220,"width":300,"height":170,"color":"3"},
+		{"id":"daily","type":"file","file":"05 Journal/Daily/2026-07-06.md","x":-120,"y":890,"width":300,"height":170,"color":"5"},
+		{"id":"matrix","type":"file","file":"08 Dashboards/System Matrix.md","x":280,"y":-1050,"width":300,"height":180,"color":"4"},
+		{"id":"dashboard","type":"file","file":"08 Dashboards/Command Center.md","x":-500,"y":-1050,"width":300,"height":180,"color":"6"},
+		{"id":"areas","type":"file","file":"02 Areas/Areas.md","x":-150,"y":-750,"width":300,"height":180,"color":"5"}
+	],
+	"edges":[
+		{"id":"e01","fromNode":"inbox","fromSide":"right","toNode":"home","toSide":"left","label":"capture"},
+		{"id":"e02","fromNode":"home","fromSide":"top","toNode":"projects","toSide":"bottom","label":"execute"},
+		{"id":"e03","fromNode":"home","fromSide":"top","toNode":"areas","toSide":"bottom","label":"maintain"},
+		{"id":"e04","fromNode":"home","fromSide":"top","toNode":"resources","toSide":"bottom","label":"learn"},
+		{"id":"e05","fromNode":"home","fromSide":"right","toNode":"datapilot","toSide":"left","label":"operate"},
+		{"id":"e06","fromNode":"home","fromSide":"bottom","toNode":"people","toSide":"top","label":"relate"},
+		{"id":"e07","fromNode":"home","fromSide":"bottom","toNode":"journal","toSide":"top","label":"reflect"},
+		{"id":"e08","fromNode":"home","fromSide":"left","toNode":"archive","toSide":"right","label":"release"},
+		{"id":"e09","fromNode":"dashboard","fromSide":"bottom","toNode":"home","toSide":"top","label":"decide"},
+		{"id":"e10","fromNode":"matrix","fromSide":"bottom","toNode":"home","toSide":"top","label":"mature"},
+		{"id":"e11","fromNode":"project","fromSide":"right","toNode":"projects","toSide":"left"},
+		{"id":"e12","fromNode":"datapilot","fromSide":"right","toNode":"architecture","toSide":"left"},
+		{"id":"e13","fromNode":"datapilot","fromSide":"right","toNode":"pipeline","toSide":"left"},
+		{"id":"e14","fromNode":"datapilot","fromSide":"right","toNode":"runbook","toSide":"left"},
+		{"id":"e15","fromNode":"journal","fromSide":"bottom","toNode":"daily","toSide":"top"}
+	]
+}
